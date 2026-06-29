@@ -1,0 +1,17 @@
+{
+  "name": "absurd-party",
+  "version": "1.0.0",
+  "description": "荒诞派对 - H5 多人趣味游戏集锦",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node tests/soccer-logic.test.js && node tests/party-scoring.test.js && node tests/room.test.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

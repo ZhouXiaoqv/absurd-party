@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>荒诞派对 - 游戏大乱斗</title>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div class="bg"></div>
+<div class="stars" id="stars"></div>
+
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-box">
+    <h2>🎉 荒诞派对</h2>
+    <input id="nameInput" type="text" maxlength="16" placeholder="输入你的沙雕昵称" value="">
+    <button id="joinBtn">进入派对</button>
+    <div class="conn-status" id="connStatus">连接中...</div>
+  </div>
+</div>
+
+<div id="app">
+  <div id="screen-hub" class="screen active">
+    <div class="hub-header">
+      <div class="hub-title">荒诞派对</div>
+      <div class="hub-sub">ABSURD PARTY</div>
+    </div>
+    <div class="online-bar"><div class="online-dot"></div><span id="onlineCount">0</span> 位沙雕在线</div>
+    <button class="quick-play" id="btnQuickParty">⚡ 一键开派对</button>
+    <div class="game-cards">
+      <div class="game-card card-soccer" data-go="soccer">
+        <div class="card-icon">⚽</div>
+        <div class="card-info"><div class="card-name">射门大作战</div><div class="card-desc">一人攻门一人守，真联机对战</div></div>
+        <div class="card-badge badge-hot">HOT</div>
+        <div class="card-arrow">›</div>
+      </div>
+      <div class="game-card card-pets" data-go="pets">
+        <div class="card-icon">🥔</div>
+        <div class="card-info"><div class="card-name">荒诞宠物园</div><div class="card-desc">云端存档，离线也能产币</div></div>
+        <div class="card-badge badge-chill">放置</div>
+        <div class="card-arrow">›</div>
+      </div>
+      <div class="game-card card-party" data-go="party">
+        <div class="card-icon">🎰</div>
+        <div class="card-info"><div class="card-name">随机派对</div><div class="card-desc">命运转盘 + 积分赛</div></div>
+        <div class="card-badge badge-new">NEW</div>
+        <div class="card-arrow">›</div>
+      </div>
+      <div class="game-card card-lobby" data-go="lobby">
+        <div class="card-icon">🏟️</div>
+        <div class="card-info"><div class="card-name">联机大厅</div><div class="card-desc">0-8人大乱斗</div></div>
+        <div class="card-arrow">›</div>
+      </div>
+    </div>
+    <div style="height:80px"></div>
+    <div class="bottom-nav">
+      <div class="nav-item active" data-nav="hub"><div class="nav-icon">🏠</div><div class="nav-label">首页</div></div>
+      <div class="nav-item" data-nav="lobby"><div class="nav-icon">🏟️</div><div class="nav-label">大厅</div></div>
+      <div class="nav-item" data-nav="party"><div class="nav-icon">🎲</div><div class="nav-label">派对</div></div>
+      <div class="nav-item" data-nav="pets"><div class="nav-icon">🐾</div><div class="nav-label">宠物</div></div>
+    </div>
+  </div>
+
+  <div id="screen-lobby" class="screen">
+    <div class="nav-back" data-back="hub"><span>‹</span><div class="nav-back-label">返回</div></div>
+    <div class="lobby-title">🏟️ 联机大厅</div>
+    <div class="room-players-panel" id="roomPlayersPanel" style="display:none"></div>
+    <button class="create-room" id="btnCreateRoom">+ 创建派对房间</button>
+    <button class="create-room" id="btnStartSoccer" style="display:none;margin-top:0;background:linear-gradient(135deg,var(--green),var(--cyan))">⚽ 开始射门对战</button>
+    <button class="create-room" id="btnStartParty" style="display:none;margin-top:0;background:linear-gradient(135deg,var(--yellow),var(--orange));color:#000">🎰 开始派对 (5轮)</button>
+    <div class="lobby-rooms" id="roomList"></div>
+  </div>
+
+  <div id="screen-party" class="screen">
+    <div class="nav-back" data-back="hub"><span>‹</span><div class="nav-back-label">返回</div></div>
+    <div class="party-container">
+      <div class="party-scores" id="partyScores"></div>
+      <div class="party-players" id="partyPlayers"></div>
+      <div class="roulette" id="roulette">
+        <div class="roulette-pointer">▼</div>
+        <div class="roulette-center">🎲</div>
+      </div>
+      <div class="party-result" id="partyResult"></div>
+      <button class="spin-btn" id="spinBtn" disabled>等待房主开始...</button>
+    </div>
+  </div>
+
+  <div id="screen-soccer" class="screen">
+    <div class="nav-back" data-back="hub"><span>‹</span><div class="nav-back-label">返回</div></div>
+    <div class="soccer-hud">
+      <div>
+        <div class="soccer-score" id="scoreDisplay">0 : 0</div>
+        <div class="soccer-role role-attack" id="roleDisplay">观战中</div>
+      </div>
+      <div style="text-align:right">
+        <div class="soccer-timer" id="timerDisplay">60s</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.4);margin-top:4px" id="roundDisplay">第 1 轮</div>
+      </div>
+    </div>
+    <div class="soccer-canvas-wrap">
+      <canvas id="soccerCanvas"></canvas>
+      <div class="soccer-msg" id="soccerMsg"></div>
+      <div class="soccer-instructions" id="soccerHint">等待游戏开始...</div>
+    </div>
+    <div class="soccer-controls">
+      <button class="soccer-btn btn-kick" id="btnKick">⚡ 射门</button>
+      <button class="soccer-btn btn-dive" data-dir="-1">⬅ 扑救</button>
+      <button class="soccer-btn btn-dive" data-dir="0">⬆ 扑救</button>
+      <button class="soccer-btn btn-dive" data-dir="1">➡ 扑救</button>
+    </div>
+  </div>
+
+  <div id="screen-memory" class="screen">
+    <div class="nav-back" data-back="hub"><span>‹</span><div class="nav-back-label">返回</div></div>
+    <div class="lobby-title">🧩 记忆翻翻乐</div>
+    <div id="memoryScores" class="party-scores"></div>
+    <div class="memory-grid" id="memoryGrid"></div>
+  </div>
+
+  <div id="screen-bomb" class="screen">
+    <div class="nav-back" data-back="hub"><span>‹</span><div class="nav-back-label">返回</div></div>
+    <div class="bomb-area">
+      <div class="bomb-timer" id="bombTimer">10</div>
+      <div class="bomb-holder" id="bombHolder">💣 等待开始</div>
+      <div style="font-size:16px;color:rgba(255,255,255,.6)" id="bombQuestion"></div>
+      <div class="bomb-actions">
+        <button class="soccer-btn btn-kick" id="btnBombPass">📤 快速传递</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-pets" class="screen">
+    <div class="nav-back" data-back="hub"><span>‹</span><div class="nav-back-label">返回</div></div>
+    <div class="pet-header">
+      <div style="font-size:22px;font-weight:700">🐾 荒诞宠物园</div>
+      <div class="pet-coins">🪙 <span id="coinCount">0</span></div>
+    </div>
+    <div class="pet-grid" id="petGrid"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="petModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-pet-emoji" id="modalEmoji"></div>
+    <div class="modal-pet-name" id="modalName"></div>
+    <div class="modal-pet-desc" id="modalDesc"></div>
+    <div class="modal-stats">
+      <div class="modal-stat"><div class="modal-stat-val" id="modalLevel">1</div><div class="modal-stat-label">等级</div></div>
+      <div class="modal-stat"><div class="modal-stat-val" id="modalHappy">80</div><div class="modal-stat-label">心情</div></div>
+      <div class="modal-stat"><div class="modal-stat-val" id="modalIncome">5</div><div class="modal-stat-label">产币/分</div></div>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn btn-feed" id="btnFeedPet">🍖 喂食 (50币)</button>
+      <button class="modal-btn btn-play" id="btnPlayPet">🎾 玩耍</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>
